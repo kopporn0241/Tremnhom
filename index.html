@@ -71,12 +71,6 @@
       padding: 8px 16px; border-radius: 999px; font-size: .9rem; font-weight: 500;
     }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
-    .cloud-badge {
-      font-size: .78rem; padding: 5px 12px; border-radius: 999px; font-weight: 600;
-      background: #FFF0DB; color: var(--warn); display: inline-flex; align-items: center; gap: 6px;
-    }
-    .cloud-badge.online { background: #E2F5EC; color: var(--ok); }
-    .cloud-badge.offline { background: #FDECEA; color: var(--err); }
 
     /* Main Layout */
     .container { max-width: 1280px; margin: 0 auto; padding: 28px 24px 80px; }
@@ -247,4 +241,38 @@
   </svg>
 
   <h1 class="brand-title serif">Tremnhom bakery</h1>
-  <p class="brand-sub">
+  <p class="brand-sub">พรีออเดอร์ &amp; รอบส่ง 14/12/69</p>
+  <button id="btn-start-shop" class="btn-primary" onclick="switchView('shop')">สั่งตรงนี้</button>
+</section>
+
+<!-- 2. MAIN APP -->
+<div id="app-shell" class="hidden">
+  <header>
+    <div class="nav-wrap">
+      <div class="logo-mini" onclick="switchView('splash')">
+        <span>🍪</span><span class="serif">Tremnhom bakery</span>
+      </div>
+      <div class="nav-actions">
+        <button id="nav-shop-btn" class="btn-outline" onclick="switchView('shop')">หน้าร้านสั่งขนม</button>
+        <button id="nav-admin-btn" class="btn-outline" onclick="openAdminGate()">จัดการร้าน / Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CUSTOMER SHOP VIEW -->
+  <main id="shop-view" class="container animate-in">
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab-btn active" data-cat="bakery" onclick="setCategory('bakery', this)">🍪 เมนูขนม &amp; อาหาร</button>
+        <button class="tab-btn" data-cat="drink" onclick="setCategory('drink', this)">🧋 เมนูเครื่องดื่ม</button>
+      </div>
+      <input type="text" id="search-input" class="search-box" placeholder="ค้นหาเมนูอร่อย..." oninput="renderMenu()">
+    </div>
+
+    <div class="shop-grid">
+      <section>
+        <div id="menu-grid" class="menu-grid"></div>
+      </section>
+
+      <aside class="cart-box">
+        <h2 style="font-size:1.25rem; margin-bottom:4px;">🛒 ต
