@@ -51,7 +51,8 @@
       box-shadow: 0 10px 24px rgba(200,109,59,.3);
       animation: pulseGlow 2.8s infinite;
     }
-    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-2px); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); transform: translateY(-2px); }
+    .btn-primary:disabled { opacity: .65; cursor: not-allowed; animation: none; }
 
     /* Header */
     header {
@@ -70,6 +71,12 @@
       padding: 8px 16px; border-radius: 999px; font-size: .9rem; font-weight: 500;
     }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .cloud-badge {
+      font-size: .78rem; padding: 5px 12px; border-radius: 999px; font-weight: 600;
+      background: #FFF0DB; color: var(--warn); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .cloud-badge.online { background: #E2F5EC; color: var(--ok); }
+    .cloud-badge.offline { background: #FDECEA; color: var(--err); }
 
     /* Main Layout */
     .container { max-width: 1280px; margin: 0 auto; padding: 28px 24px 80px; }
@@ -252,6 +259,7 @@
         <span>🍪</span><span class="serif">Tremnhom bakery</span>
       </div>
       <div class="nav-actions">
+        <span id="cloud-status" class="cloud-badge">🟡 กำลังเชื่อมต่อคลาวด์...</span>
         <button id="nav-shop-btn" class="btn-outline" onclick="switchView('shop')">หน้าร้านสั่งขนม</button>
         <button id="nav-admin-btn" class="btn-outline" onclick="openAdminGate()">จัดการร้าน / Admin</button>
       </div>
@@ -289,7 +297,7 @@
           <label>ส่งที่... / เพิ่มเติม (ถ้ามี)</label>
           <textarea id="cust-note" rows="2" placeholder="ส่งที่ รร.กขคง / เช่น โรยเกลือเพิ่ม เขียนโน้ต รักนะงุงิ"></textarea>
         </div>
-        <button class="btn-primary" style="width:100%;" onclick="submitOrder()">ยืนยันการสั่งซื้อ</button>
+        <button id="btn-submit-order" class="btn-primary" style="width:100%;" onclick="submitOrder()">ยืนยันการสั่งซื้อ</button>
       </aside>
     </div>
   </main>
@@ -299,7 +307,7 @@
     <div class="admin-header">
       <div>
         <h2 class="serif" style="font-size:2rem;">ระบบจัดการหลังบ้าน (Admin)</h2>
-        <p style="color:var(--muted); font-size:.92rem;">ดูรายการสั่งซื้อของลูกค้า และปรับแต่งเมนู ขนาด และราคาได้ตามต้องการ</p>
+        <p style="color:var(--muted); font-size:.92rem;">ดูรายการสั่งซื้อแบบเรียลไทม์ข้ามเครื่อง และปรับแต่งเมนู ขนาด และราคาได้ตามต้องการ</p>
       </div>
       <div class="tabs">
         <button class="tab-btn active" onclick="setAdminTab('orders', this)">📋 รายการสั่งซื้อ (<span id="order-count">0</span>)</button>
@@ -383,20 +391,47 @@
 
     <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
       <button class="btn-outline" onclick="toggleModal('product-modal', false)">ยกเลิก</button>
-      <button class="btn-primary" style="padding:10px 24px;" onclick="saveProduct()">บันทึกข้อมูล</button>
+      <button id="btn-save-prod" class="btn-primary" style="padding:10px 24px;" onclick="saveProduct()">บันทึกข้อมูล</button>
     </div>
   </div>
 </div>
 
 <div id="toast" class="toast hidden"></div>
 
-<script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    doc,
+    setDoc,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    onSnapshot,
+    query,
+    orderBy
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAsHZc1rTCQ835iq1SUPzHbuibrYKMA75A",
+    authDomain: "tremnhom.firebaseapp.com",
+    projectId: "tremnhom",
+    storageBucket: "tremnhom.firebasestorage.app",
+    messagingSenderId: "725350347531",
+    appId: "1:725350347531:web:277706e79d9c58d1e2280e",
+    measurementId: "G-X4SNVBV6HY"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
   const $ = id => document.getElementById(id);
   const ADMIN_PASSCODE = '090966';
 
   const DEFAULT_PRODUCTS = [
     {
-      id: 1, name: 'Classic Choc Chip Soft Cookie', cat: 'bakery',
+      id: '1', name: 'Classic Choc Chip Soft Cookie', cat: 'bakery',
       desc: 'ซอฟต์คุกกี้เนยแท้ฉ่ำๆ สอดไส้ดาร์กช็อกโกแลตเบลเยียม 70%',
       img: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=600&q=80',
       avail: true,
@@ -407,7 +442,7 @@
       ]
     },
     {
-      id: 2, name: 'Matcha White Choc Macadamia', cat: 'bakery',
+      id: '2', name: 'Matcha White Choc Macadamia', cat: 'bakery',
       desc: 'คุกกี้มัทฉะแท้จากอุจิ ตัดรสหวานละมุนด้วยไวท์ช็อกและแมคคาเดเมีย',
       img: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=600&q=80',
       avail: true,
@@ -417,7 +452,7 @@
       ]
     },
     {
-      id: 3, name: 'Red Velvet Cream Cheese', cat: 'bakery',
+      id: '3', name: 'Red Velvet Cream Cheese', cat: 'bakery',
       desc: 'คุกกี้เรดเวลเวทเนื้อนุ่มละมุน สอดไส้ครีมชีสสูตรพิเศษตรงกลาง',
       img: 'https://images.unsplash.com/photo-1618923850107-d1a234d7a73a?auto=format&fit=crop&w=600&q=80',
       avail: true,
@@ -427,7 +462,7 @@
       ]
     },
     {
-      id: 4, name: 'Butter Croissant & Ham Cheese', cat: 'bakery',
+      id: '4', name: 'Butter Croissant & Ham Cheese', cat: 'bakery',
       desc: 'ครัวซองต์เนยฝรั่งเศสอบกรอบ สอดไส้แฮมรมควันและเชดดาร์ชีส',
       img: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80',
       avail: true,
@@ -437,7 +472,7 @@
       ]
     },
     {
-      id: 5, name: 'Iced Caramel Macchiato', cat: 'drink',
+      id: '5', name: 'Iced Caramel Macchiato', cat: 'drink',
       desc: 'เอสเพรสโซคั่วกลางราดบนนมสดและซอสคาราเมลโฮมเมดหอมกรุ่น',
       img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80',
       avail: true,
@@ -447,7 +482,7 @@
       ]
     },
     {
-      id: 6, name: 'Uji Matcha Latte', cat: 'drink',
+      id: '6', name: 'Uji Matcha Latte', cat: 'drink',
       desc: 'ชาเขียวมัทฉะพรีเมียมตีสด ผสมนมสดเย็นฉ่ำ หวานกำลังดี',
       img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80',
       avail: true,
@@ -457,7 +492,7 @@
       ]
     },
     {
-      id: 7, name: 'Belgian Dark Cocoa', cat: 'drink',
+      id: '7', name: 'Belgian Dark Cocoa', cat: 'drink',
       desc: 'โกโก้เข้มข้นสไตล์เบลเยียม ท็อปด้วยฟองนมนุ่มละมุน',
       img: 'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=600&q=80',
       avail: true,
@@ -467,7 +502,7 @@
       ]
     },
     {
-      id: 8, name: 'Yuzu Honey Sparkling', cat: 'drink',
+      id: '8', name: 'Yuzu Honey Sparkling', cat: 'drink',
       desc: 'ส้มยูซุแท้ผสมน้ำผึ้งป่าและโซดาซ่า สดชื่นคลายร้อน',
       img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80',
       avail: true,
@@ -478,23 +513,62 @@
     }
   ];
 
-  // โหลดข้อมูลและรองรับโครงสร้างเก่าอัตโนมัติ (เผื่อมีข้อมูลค้างในเครื่อง)
-  let rawProducts = JSON.parse(localStorage.getItem('cc_products_v2')) || DEFAULT_PRODUCTS;
-  let products = rawProducts.map(p => ({
-    ...p,
-    sizes: (p.sizes && p.sizes.length) ? p.sizes : [{ label: 'ขนาดมาตรฐาน', price: p.price || 65 }]
-  }));
-
-  let orders = JSON.parse(localStorage.getItem('cc_orders')) || [];
+  let products = [...DEFAULT_PRODUCTS];
+  let orders = [];
   let cart = [];
   let currentCat = 'bakery';
   let isAdminAuth = false;
-  let selectedSizeIdx = {}; // เก็บ index ขนาดที่ลูกค้ากดเลือกในแต่ละการ์ด
+  let selectedSizeIdx = {};
+  let hasSeededProducts = false;
 
-  const saveData = () => {
-    localStorage.setItem('cc_products_v2', JSON.stringify(products));
-    localStorage.setItem('cc_orders', JSON.stringify(orders));
-  };
+  function setCloudStatus(state, text) {
+    const badge = $('cloud-status');
+    badge.className = 'cloud-badge ' + (state || '');
+    badge.textContent = text;
+  }
+
+  // ซิงก์เมนูสินค้าจาก Firestore แบบเรียลไทม์
+  onSnapshot(collection(db, 'products'), async (snapshot) => {
+    setCloudStatus('online', '🟢 ออนไลน์ (เรียลไทม์)');
+    if (snapshot.empty && !hasSeededProducts) {
+      hasSeededProducts = true;
+      for (const item of DEFAULT_PRODUCTS) {
+        await setDoc(doc(db, 'products', String(item.id)), item);
+      }
+      return;
+    }
+    if (!snapshot.empty) {
+      const loaded = snapshot.docs.map(d => {
+        const data = d.data();
+        return {
+          ...data,
+          id: String(d.id),
+          sizes: (data.sizes && data.sizes.length) ? data.sizes : [{ label: 'ขนาดมาตรฐาน', price: data.price || 65 }]
+        };
+      });
+      loaded.sort((a, b) => Number(a.id) - Number(b.id));
+      products = loaded;
+      renderMenu();
+      renderAdminProducts();
+    }
+  }, (err) => {
+    console.error('Products sync error:', err);
+    setCloudStatus('offline', '🔴 เชื่อมต่อคลาวด์ขัดข้อง');
+  });
+
+  // ซิงก์รายการออเดอร์จาก Firestore แบบเรียลไทม์
+  const ordersQuery = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+  onSnapshot(ordersQuery, (snapshot) => {
+    setCloudStatus('online', '🟢 ออนไลน์ (เรียลไทม์)');
+    orders = snapshot.docs.map(d => ({
+      docId: d.id,
+      ...d.data()
+    }));
+    renderOrders();
+  }, (err) => {
+    console.error('Orders sync error:', err);
+    setCloudStatus('offline', '🔴 เชื่อมต่อคลาวด์ขัดข้อง');
+  });
 
   function showToast(msg) {
     const t = $('toast');
@@ -525,7 +599,7 @@
   }
 
   function selectCardSize(prodId, idx) {
-    selectedSizeIdx[prodId] = idx;
+    selectedSizeIdx[String(prodId)] = idx;
     renderMenu();
   }
 
@@ -533,7 +607,8 @@
     const q = $('search-input').value.trim().toLowerCase();
     const list = products.filter(p => p.cat === currentCat && (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
     $('menu-grid').innerHTML = list.length ? list.map(p => {
-      const sIdx = (selectedSizeIdx[p.id] !== undefined && p.sizes[selectedSizeIdx[p.id]]) ? selectedSizeIdx[p.id] : 0;
+      const pid = String(p.id);
+      const sIdx = (selectedSizeIdx[pid] !== undefined && p.sizes[selectedSizeIdx[pid]]) ? selectedSizeIdx[pid] : 0;
       const activeSize = p.sizes[sIdx];
       return `
       <article class="card animate-in">
@@ -548,7 +623,7 @@
           <!-- ปุ่มเลือกขนาด -->
           <div class="size-selector">
             ${p.sizes.map((s, idx) => `
-              <button type="button" class="size-pill ${idx === sIdx ? 'active' : ''}" onclick="selectCardSize(${p.id}, ${idx})">
+              <button type="button" class="size-pill ${idx === sIdx ? 'active' : ''}" onclick="selectCardSize('${pid}', ${idx})">
                 ${s.label}
               </button>
             `).join('')}
@@ -556,7 +631,7 @@
 
           <div class="card-foot">
             <span class="price">฿${activeSize.price}</span>
-            <button class="btn-add" ${p.avail ? '' : 'disabled'} onclick="addToCart(${p.id})">
+            <button class="btn-add" ${p.avail ? '' : 'disabled'} onclick="addToCart('${pid}')">
               ${p.avail ? '+ เพิ่มลงตะกร้า' : 'หมดชั่วคราว'}
             </button>
           </div>
@@ -566,11 +641,12 @@
   }
 
   function addToCart(id) {
-    const item = products.find(p => p.id === id);
+    const pid = String(id);
+    const item = products.find(p => String(p.id) === pid);
     if (!item || !item.avail) return;
-    const sIdx = (selectedSizeIdx[id] !== undefined && item.sizes[selectedSizeIdx[id]]) ? selectedSizeIdx[id] : 0;
+    const sIdx = (selectedSizeIdx[pid] !== undefined && item.sizes[selectedSizeIdx[pid]]) ? selectedSizeIdx[pid] : 0;
     const chosenSize = item.sizes[sIdx];
-    const cartKey = `${item.id}_${chosenSize.label}`;
+    const cartKey = `${pid}_${chosenSize.label}`;
 
     const found = cart.find(c => c.key === cartKey);
     if (found) {
@@ -578,7 +654,7 @@
     } else {
       cart.push({
         key: cartKey,
-        id: item.id,
+        id: pid,
         name: item.name,
         sizeLabel: chosenSize.label,
         price: chosenSize.price,
@@ -624,26 +700,43 @@
     $('cart-total').textContent = `฿${total}`;
   }
 
-  function submitOrder() {
+  async function submitOrder() {
     const customer = $('cust-name').value.trim();
     const note = $('cust-note').value.trim();
     if (!cart.length) return showToast('กรุณาเลือกเมนูอย่างน้อย 1 รายการ');
     if (!customer) return showToast('กรุณากรอกชื่อผู้สั่งและช่องทางติดต่อ');
 
+    const btn = $('btn-submit-order');
+    btn.disabled = true;
+    btn.textContent = 'กำลังส่งออเดอร์...';
+
     const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-    orders.unshift({
-      id: 'ORD-' + Date.now().toString().slice(-5),
-      customer, note,
+    const now = Date.now();
+    const orderPayload = {
+      id: 'ORD-' + now.toString().slice(-5),
+      customer,
+      note,
       items: JSON.parse(JSON.stringify(cart)),
-      total, status: 'pending',
+      total,
+      status: 'pending',
+      createdAt: now,
       time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
-    });
-    saveData();
-    cart = [];
-    $('cust-name').value = '';
-    $('cust-note').value = '';
-    renderCart();
-    showToast('ส่งออเดอร์เรียบร้อย! ขอบคุณที่อุดหนุนนะคะ');
+    };
+
+    try {
+      await addDoc(collection(db, 'orders'), orderPayload);
+      cart = [];
+      $('cust-name').value = '';
+      $('cust-note').value = '';
+      renderCart();
+      showToast('ส่งออเดอร์เรียบร้อย! ขอบคุณที่อุดหนุนนะคะ');
+    } catch (err) {
+      console.error('Submit order error:', err);
+      showToast('ส่งออเดอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'ยืนยันการสั่งซื้อ';
+    }
   }
 
   /* ADMIN LOGIC */
@@ -687,8 +780,8 @@
             <span style="color:var(--muted); font-size:.85rem; margin-left:8px;">#${o.id} • เวลา ${o.time} น.</span>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <span class="status-pill ${statusMap[o.status][1]}">${statusMap[o.status][0]}</span>
-            <select onchange="changeOrderStatus('${o.id}', this.value)" style="padding:5px 10px; border-radius:999px; border:1px solid var(--border); font-size:.82rem;">
+            <span class="status-pill ${statusMap[o.status]?.[1] || 'st-pending'}">${statusMap[o.status]?.[0] || 'รอดำเนินการ'}</span>
+            <select onchange="changeOrderStatus('${o.docId}', this.value)" style="padding:5px 10px; border-radius:999px; border:1px solid var(--border); font-size:.82rem;">
               <option value="pending" ${o.status==='pending'?'selected':''}>รอดำเนินการ</option>
               <option value="baking" ${o.status==='baking'?'selected':''}>กำลังเตรียม</option>
               <option value="done" ${o.status==='done'?'selected':''}>เสร็จสิ้น</option>
@@ -696,26 +789,35 @@
           </div>
         </div>
         <ul style="list-style:none; margin-bottom:10px; font-size:.92rem;">
-          ${o.items.map(i => `<li>• ${i.name} ${i.sizeLabel ? `<span style="color:var(--accent-dark);">[${i.sizeLabel}]</span>` : ''} <strong>x${i.qty}</strong> (฿${i.price * i.qty})</li>`).join('')}
+          ${(o.items || []).map(i => `<li>• ${i.name} ${i.sizeLabel ? `<span style="color:var(--accent-dark);">[${i.sizeLabel}]</span>` : ''} <strong>x${i.qty}</strong> (฿${i.price * i.qty})</li>`).join('')}
         </ul>
         ${o.note ? `<div style="font-size:.85rem; color:var(--accent-dark); margin-bottom:8px;">📝 หมายเหตุ: ${o.note}</div>` : ''}
         <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:8px;">
           <strong style="color:var(--accent-dark);">ยอดสุทธิ: ฿${o.total}</strong>
-          <button style="color:var(--err); font-size:.84rem;" onclick="deleteOrder('${o.id}')">ลบรายการ</button>
+          <button style="color:var(--err); font-size:.84rem;" onclick="deleteOrder('${o.docId}')">ลบรายการ</button>
         </div>
       </div>
     `).join('') : `<div class="order-card" style="text-align:center; color:var(--muted); padding:40px;">ยังไม่มีรายการสั่งซื้อจากลูกค้า</div>`;
   }
 
-  function changeOrderStatus(id, status) {
-    const o = orders.find(x => x.id === id);
-    if (o) { o.status = status; saveData(); renderOrders(); showToast('อัปเดตสถานะออเดอร์แล้ว'); }
+  async function changeOrderStatus(docId, status) {
+    try {
+      await updateDoc(doc(db, 'orders', docId), { status });
+      showToast('อัปเดตสถานะออเดอร์แล้ว');
+    } catch (err) {
+      console.error('Update status error:', err);
+      showToast('อัปเดตสถานะไม่สำเร็จ');
+    }
   }
 
-  function deleteOrder(id) {
-    orders = orders.filter(x => x.id !== id);
-    saveData(); renderOrders();
-    showToast('ลบรายการสั่งซื้อแล้ว');
+  async function deleteOrder(docId) {
+    try {
+      await deleteDoc(doc(db, 'orders', docId));
+      showToast('ลบรายการสั่งซื้อแล้ว');
+    } catch (err) {
+      console.error('Delete order error:', err);
+      showToast('ลบรายการไม่สำเร็จ');
+    }
   }
 
   function renderAdminProducts() {
@@ -729,8 +831,8 @@
         </td>
         <td><span class="status-pill ${p.avail ? 'st-done' : 'st-pending'}">${p.avail ? 'พร้อมขาย' : 'สินค้าหมด'}</span></td>
         <td>
-          <button class="btn-outline" style="padding:5px 12px; font-size:.82rem;" onclick="openProductModal(${p.id})">แก้ไข</button>
-          <button style="color:var(--err); margin-left:8px; font-size:.82rem;" onclick="deleteProduct(${p.id})">ลบ</button>
+          <button class="btn-outline" style="padding:5px 12px; font-size:.82rem;" onclick="openProductModal('${p.id}')">แก้ไข</button>
+          <button style="color:var(--err); margin-left:8px; font-size:.82rem;" onclick="deleteProduct('${p.id}')">ลบ</button>
         </td>
       </tr>
     `).join('');
@@ -742,7 +844,7 @@
     const row = document.createElement('div');
     row.className = 'size-row';
     row.innerHTML = `
-      <input type="text" class="sz-label" placeholder="ชื่อขนาด เช่น ชิ้นเดี่ยว / กล่อง 4 ชิ้น / ไซส์ L" value="${label.replace(/"/g, '&quot;')}">
+      <input type="text" class="sz-label" placeholder="ชื่อขนาด เช่น ชิ้นเดี่ยว / กล่อง 4 ชิ้น / ไซส์ L" value="${String(label).replace(/"/g, '&quot;')}">
       <input type="number" class="sz-price" placeholder="ราคา (บาท)" value="${price}">
       <button type="button" class="btn-del-row" title="ลบขนาดนี้" onclick="removeSizeRow(this)">✕</button>
     `;
@@ -758,7 +860,7 @@
   }
 
   function openProductModal(id = null) {
-    const p = id ? products.find(x => x.id === id) : null;
+    const p = id ? products.find(x => String(x.id) === String(id)) : null;
     $('prod-modal-title').textContent = p ? 'แก้ไขข้อมูลเมนู & ขนาด' : 'เพิ่มเมนูใหม่';
     $('edit-id').value = p ? p.id : '';
     $('prod-name').value = p ? p.name : '';
@@ -767,7 +869,6 @@
     $('prod-img').value = p ? p.img : '';
     $('prod-avail').value = p ? String(p.avail) : 'true';
 
-    // โหลดรายการขนาดเดิม หรือสร้างแถวเริ่มต้น 2 ขนาดสำหรับเมนูใหม่
     const container = $('size-rows-container');
     container.innerHTML = '';
     if (p && p.sizes && p.sizes.length) {
@@ -780,12 +881,11 @@
     toggleModal('product-modal', true);
   }
 
-  function saveProduct() {
+  async function saveProduct() {
     const id = $('edit-id').value;
     const name = $('prod-name').value.trim();
     if (!name) return showToast('กรุณากรอกชื่อเมนู');
 
-    // อ่านค่าจากแถวตัวเลือกขนาดทั้งหมด
     const rows = document.querySelectorAll('#size-rows-container .size-row');
     const sizes = [];
     for (const r of rows) {
@@ -797,8 +897,9 @@
       sizes.push({ label, price });
     }
 
+    const docId = id ? String(id) : String(Date.now());
     const payload = {
-      id: id ? Number(id) : Date.now(),
+      id: docId,
       name,
       cat: $('prod-cat').value,
       sizes,
@@ -807,25 +908,55 @@
       avail: $('prod-avail').value === 'true'
     };
 
-    if (id) {
-      const idx = products.findIndex(x => x.id === Number(id));
-      if (idx > -1) products[idx] = payload;
-    } else {
-      products.unshift(payload);
+    const btn = $('btn-save-prod');
+    btn.disabled = true;
+    btn.textContent = 'กำลังบันทึก...';
+
+    try {
+      await setDoc(doc(db, 'products', docId), payload);
+      selectedSizeIdx[docId] = 0;
+      toggleModal('product-modal', false);
+      showToast('บันทึกข้อมูลเมนูเรียบร้อย');
+    } catch (err) {
+      console.error('Save product error:', err);
+      showToast('บันทึกเมนูไม่สำเร็จ กรุณาลองใหม่');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'บันทึกข้อมูล';
     }
-    selectedSizeIdx[payload.id] = 0; // รีเซ็ตการเลือกขนาดกลับไปอันแรก
-    saveData();
-    toggleModal('product-modal', false);
-    renderAdminProducts();
-    renderMenu();
-    showToast('บันทึกข้อมูลเมนูเรียบร้อย');
   }
 
-  function deleteProduct(id) {
-    products = products.filter(x => x.id !== id);
-    saveData(); renderAdminProducts(); renderMenu();
-    showToast('ลบเมนูเรียบร้อยแล้ว');
+  async function deleteProduct(id) {
+    try {
+      await deleteDoc(doc(db, 'products', String(id)));
+      showToast('ลบเมนูเรียบร้อยแล้ว');
+    } catch (err) {
+      console.error('Delete product error:', err);
+      showToast('ลบเมนูไม่สำเร็จ');
+    }
   }
+
+  // เปิดฟังก์ชันให้ปุ่ม onclick ใน HTML เรียกใช้งานได้
+  Object.assign(window, {
+    switchView,
+    setCategory,
+    selectCardSize,
+    renderMenu,
+    addToCart,
+    updateQty,
+    submitOrder,
+    openAdminGate,
+    verifyAdmin,
+    setAdminTab,
+    changeOrderStatus,
+    deleteOrder,
+    addSizeRow,
+    removeSizeRow,
+    openProductModal,
+    saveProduct,
+    deleteProduct,
+    toggleModal
+  });
 </script>
 </body>
 </html>
