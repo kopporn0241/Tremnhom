@@ -1,258 +1,831 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>COOKIE & CO. — Artisan Bakery & Café</title>
-
-  <!-- Tailwind CSS -->
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-
-  <!-- Google Fonts: Prompt & Playfair Display -->
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-  <link href="[https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Prompt:wght@300;400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Prompt:wght@300;400;500;600;700&display=swap)" rel="stylesheet">
-
-  <!-- Lucide Icons -->
-  <script src="[https://unpkg.com/lucide@latest](https://unpkg.com/lucide@latest)"></script>
-
-  <!-- Tailwind Custom Theme -->
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Prompt', 'sans-serif'],
-            serif: ['Playfair Display', 'serif'],
-          },
-          colors: {
-            cream: '#FAF6F0',
-            latte: '#EFE6D8',
-            cocoa: '#2C1E16',
-            mocha: '#4A3528',
-            caramel: '#C87D55',
-            gold: '#D4A373',
-          },
-          animation: {
-            'float-slow': 'floatSlow 5s ease-in-out infinite',
-            'pulse-glow': 'pulseGlow 3.5s ease-in-out infinite',
-            'shimmer': 'shimmer 2.5s infinite',
-            'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-            'fade-in-up': 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-          },
-          keyframes: {
-            floatSlow: {
-              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
-              '50%': { transform: 'translateY(-12px) rotate(1.5deg)' },
-            },
-            pulseGlow: {
-              '0%, 100%': { opacity: '0.55', transform: 'scale(0.96)' },
-              '50%': { opacity: '0.9', transform: 'scale(1.04)' },
-            },
-            shimmer: {
-              '0%': { transform: 'translateX(-150%) skewX(-20deg)' },
-              '100%': { transform: 'translateX(250%) skewX(-20deg)' },
-            },
-            pop: {
-              '0%': { transform: 'scale(1)' },
-              '50%': { transform: 'scale(1.18)' },
-              '100%': { transform: 'scale(1)' },
-            },
-            fadeInUp: {
-              '0%': { opacity: '0', transform: 'translateY(18px)' },
-              '100%': { opacity: '1', transform: 'translateY(0)' },
-            },
-          },
-        },
-      },
-    };
-  </script>
-
-  <!-- Custom Styles -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tremnhom bakery — IG. tremnhom.bakery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #FAF6F0; --surface: #FFFDF9; --ink: #2C1E16; --muted: #7C6A5E;
+      --accent: #C86D3B; --accent-dark: #A55326; --gold: #D4A359;
+      --border: #E8DFD3; --ok: #2E7D5B; --warn: #D9822B; --err: #C94A4A;
+      --shadow: 0 12px 32px rgba(44, 30, 22, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #FAF6F0;
-      color: #2C1E16;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
+      font-family: 'Prompt', 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.5;
+      overflow-x: hidden; min-height: 100vh;
     }
+    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; transition: all .22s cubic-bezier(.22,1,.36,1); }
+    .hidden { display: none !important; }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #FAF6F0;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #D4A373;
-      border-radius: 9999px;
-    }
+    /* Animations */
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(1.5deg); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(200,109,59,.35); } 50% { box-shadow: 0 0 0 16px rgba(200,109,59,0); } }
+    .animate-in { animation: fadeUp .55s cubic-bezier(.22,1,.36,1) both; }
 
-    .glass-header {
-      background: rgba(250, 246, 240, 0.85);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-
-    .premium-card {
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .premium-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 20px 35px -12px rgba(44, 30, 22, 0.12);
-    }
-
+    /* Splash Screen */
     #splash-screen {
-      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 24px; position: relative;
+      background: radial-gradient(circle at 50% 42%, #FFF9F0 0%, #F4ECE1 100%);
     }
-    #splash-screen.hidden-splash {
-      opacity: 0;
-      transform: scale(1.06);
-      pointer-events: none;
+    .splash-icon {
+      width: 300px; height: 300px; margin-bottom: 24px;
+      animation: float 4.5s ease-in-out infinite;
+      filter: drop-shadow(0 20px 28px rgba(44,30,22,.14));
+    }
+    .brand-title { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 700; letter-spacing: .04em; color: var(--ink); }
+    .brand-sub { color: var(--muted); font-size: 1.05rem; margin: 6px 0 30px; letter-spacing: .08em; text-transform: uppercase; }
+    .btn-primary {
+      background: var(--accent); color: #fff; padding: 15px 38px;
+      border-radius: 999px; font-size: 1.05rem; font-weight: 600;
+      box-shadow: 0 10px 24px rgba(200,109,59,.3);
+      animation: pulseGlow 2.8s infinite;
+    }
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-2px); }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(250,246,240,.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 14px 24px;
+    }
+    .nav-wrap {
+      max-width: 1280px; margin: 0 auto; display: flex;
+      align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .logo-mini { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.35rem; cursor: pointer; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn-outline {
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--ink);
+      padding: 8px 16px; border-radius: 999px; font-size: .9rem; font-weight: 500;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Main Layout */
+    .container { max-width: 1280px; margin: 0 auto; padding: 28px 24px 80px; }
+    .shop-grid { display: grid; grid-template-columns: 1fr 370px; gap: 28px; align-items: start; }
+    @media (max-width: 960px) { .shop-grid { grid-template-columns: 1fr; } }
+
+    /* Tabs & Search */
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .tabs {
+      display: inline-flex; background: #EFE6D8; padding: 5px;
+      border-radius: 999px; position: relative;
+    }
+    .tab-btn {
+      padding: 10px 24px; border-radius: 999px; font-weight: 600;
+      font-size: .95rem; color: var(--muted); position: relative; z-index: 1;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 4px 12px rgba(44,30,22,.08); }
+    .search-box {
+      padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--border);
+      background: var(--surface); min-width: 240px; outline: none; font-size: .95rem;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
+    /* Product Cards */
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(44,30,22,.12); }
+    .card-img-wrap { position: relative; height: 185px; overflow: hidden; background: #EFE6D8; }
+    .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+    .card:hover .card-img { transform: scale(1.05); }
+    .badge {
+      position: absolute; top: 12px; left: 12px; padding: 4px 12px;
+      border-radius: 999px; font-size: .78rem; font-weight: 600;
+      background: rgba(255,253,249,.92); color: var(--ink);
+    }
+    .badge.soldout { background: var(--err); color: #fff; }
+    .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .card-title { font-weight: 700; font-size: 1.08rem; margin-bottom: 4px; }
+    .card-desc { color: var(--muted); font-size: .86rem; margin-bottom: 12px; flex: 1; }
+
+    /* Size Selector Pills on Card */
+    .size-selector { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .size-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 500;
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--muted);
+    }
+    .size-pill:hover { border-color: var(--accent); color: var(--ink); }
+    .size-pill.active {
+      background: #F4E4D4; border-color: var(--accent); color: var(--accent-dark); font-weight: 600;
     }
 
-    #tab-indicator {
-      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .price { font-weight: 700; font-size: 1.15rem; color: var(--accent-dark); }
+    .btn-add {
+      background: var(--ink); color: #fff; padding: 8px 16px;
+      border-radius: 999px; font-size: .88rem; font-weight: 600;
+    }
+    .btn-add:hover:not(:disabled) { background: var(--accent); }
+    .btn-add:disabled { background: #CFC5B9; cursor: not-allowed; }
+
+    /* Cart Panel */
+    .cart-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 22px; box-shadow: var(--shadow); position: sticky; top: 86px;
+    }
+    .cart-items { max-height: 300px; overflow-y: auto; margin: 14px 0; display: flex; flex-direction: column; gap: 12px; }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; border-bottom: 1px dashed var(--border); gap: 8px;
+    }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 50%; background: #EFE6D8;
+      font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+    .qty-btn:hover { background: var(--accent); color: #fff; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--bg); outline: none; font-size: .92rem;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); }
+    .total-row { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; margin: 14px 0; }
+
+    /* Admin View */
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    .order-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(44,30,22,.05);
+    }
+    .status-pill { padding: 4px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+    .st-pending { background: #FFF0DB; color: var(--warn); }
+    .st-baking { background: #E3F2FD; color: #1976D2; }
+    .st-done { background: #E2F5EC; color: var(--ok); }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: .92rem; vertical-align: middle; }
+    th { background: #EFE6D8; font-weight: 600; }
+
+    /* Size Editor Rows in Modal */
+    .size-row { display: grid; grid-template-columns: 1fr 110px 36px; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .btn-del-row {
+      width: 34px; height: 34px; border-radius: 10px; background: #FDECEA;
+      color: var(--err); font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+    .btn-del-row:hover { background: var(--err); color: #fff; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(44,30,22,.55); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+    }
+    .modal {
+      background: var(--surface); border-radius: 24px; padding: 26px;
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 24px 48px rgba(0,0,0,.2); animation: fadeUp .3s ease;
+    }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--ink); color: #fff;
+      padding: 12px 22px; border-radius: 999px; font-size: .92rem; font-weight: 500;
+      box-shadow: 0 10px 24px rgba(0,0,0,.2); z-index: 200; animation: fadeUp .3s ease;
     }
   </style>
 </head>
+<body>
 
-<body class="antialiased selection:bg-caramel selection:text-white">
+<!-- 1. SPLASH SCREEN -->
+<section id="splash-screen">
+  <svg class="splash-icon" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" aria-label="Tremnhom bakery Icon">
+    <defs>
+      <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFE6C7"/>
+        <stop offset="100%" stop-color="#F5D3A8" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="cookieGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#E59A54"/>
+        <stop offset="100%" stop-color="#B86228"/>
+      </linearGradient>
+      <linearGradient id="cupGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFFDF9"/>
+        <stop offset="100%" stop-color="#EAE0D5"/>
+      </linearGradient>
+    </defs>
+    <circle cx="150" cy="150" r="140" fill="url(#bgGlow)"/>
+    <circle cx="150" cy="150" r="122" fill="#FFFDF9" stroke="#E8DFD3" stroke-width="3"/>
+    <!-- Drink Cup -->
+    <path d="M168 78 L218 78 L210 185 C209 194 202 200 193 200 C184 200 177 194 176 185 Z" fill="url(#cupGrad)" stroke="#2C1E16" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M172 115 L214 115 L209 183 C208 190 202 195 193 195 C184 195 178 190 177 183 Z" fill="#C86D3B" opacity="0.85"/>
+    <rect x="163" y="68" width="60" height="11" rx="5.5" fill="#2C1E16"/>
+    <path d="M202 68 L214 38 L223 41" fill="none" stroke="#C86D3B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Artisan Cookie -->
+    <circle cx="128" cy="166" r="66" fill="url(#cookieGrad)" stroke="#2C1E16" stroke-width="4.5"/>
+    <circle cx="128" cy="166" r="57" fill="none" stroke="#F3B87B" stroke-width="2" stroke-dasharray="6 6"/>
+    <!-- Choc Chips -->
+    <circle cx="105" cy="144" r="7.5" fill="#3B2316"/>
+    <circle cx="146" cy="138" r="6.5" fill="#3B2316"/>
+    <circle cx="126" cy="168" r="8.5" fill="#3B2316"/>
+    <circle cx="98" cy="182" r="6.5" fill="#3B2316"/>
+    <circle cx="152" cy="184" r="7.5" fill="#3B2316"/>
+    <circle cx="125" cy="202" r="5.5" fill="#3B2316"/>
+    <!-- Sparkles -->
+    <path d="M74 96 L78 86 L82 96 L92 100 L82 104 L78 114 L74 104 L64 100 Z" fill="#D4A359"/>
+    <circle cx="234" cy="122" r="4.5" fill="#D4A359"/>
+  </svg>
 
-  <!-- =========================================================
-       1. SPLASH / WELCOME SCREEN
-  ========================================================== -->
-  <section id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-[#FAF6F0] via-[#F4ECE1] to-[#E9DCCB] p-6 text-center overflow-hidden">
-    <div class="absolute top-1/4 left-1/4 w-72 h-72 bg-gold/20 rounded-full blur-3xl animate-pulse-glow pointer-events-none"></div>
-    <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-caramel/15 rounded-full blur-3xl animate-pulse-glow pointer-events-none" style="animation-delay: 1.5s;"></div>
+  <h1 class="brand-title serif">Tremnhom bakery</h1>
+  <p class="brand-sub">Soft&chewy Cookies &amp; Specialty Drinks</p>
+  <button class="btn-primary" onclick="switchView('shop')">สั่งตรงนี้</button>
+</section>
 
-    <div class="relative z-10 flex flex-col items-center justify-center max-w-md w-full mx-auto">
-      <div class="relative w-[300px] h-[300px] flex items-center justify-center mb-7 animate-float-slow select-none">
-        <div class="absolute inset-4 rounded-[3.2rem] bg-gradient-to-tr from-caramel/30 via-gold/25 to-white/60 blur-xl"></div>
-
-        <svg width="300" height="300" viewBox="0 0 300 300" fill="none" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="relative z-10 drop-shadow-[0_22px_32px_rgba(44,30,22,0.18)]">
-          <defs>
-            <linearGradient id="bgCard" x1="20" y1="20" x2="280" y2="280" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#3B271D"/>
-              <stop offset="55%" stop-color="#2C1E16"/>
-              <stop offset="100%" stop-color="#1E130D"/>
-            </linearGradient>
-            <linearGradient id="goldBorder" x1="30" y1="30" x2="270" y2="270" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#F3D5B5"/>
-              <stop offset="50%" stop-color="#D4A373"/>
-              <stop offset="100%" stop-color="#A86B43"/>
-            </linearGradient>
-            <radialGradient id="cookieBase" cx="0.35" cy="0.3" r="0.7">
-              <stop offset="0%" stop-color="#E7B37E"/>
-              <stop offset="55%" stop-color="#C8824B"/>
-              <stop offset="100%" stop-color="#96562A"/>
-            </radialGradient>
-            <linearGradient id="cupGrad" x1="165" y1="120" x2="235" y2="225" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FFFDF9"/>
-              <stop offset="100%" stop-color="#E6D8C5"/>
-            </linearGradient>
-            <linearGradient id="coffeeGrad" x1="170" y1="145" x2="225" y2="215" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#9E5B36"/>
-              <stop offset="100%" stop-color="#4B2A18"/>
-            </linearGradient>
-          </defs>
-
-          <rect x="16" y="16" width="268" height="268" rx="64" fill="url(#bgCard)" stroke="url(#goldBorder)" stroke-width="3.5"/>
-          <rect x="28" y="28" width="244" height="244" rx="54" stroke="#D4A373" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="6 6"/>
-
-          <path d="M74 68L77 77L86 80L77 83L74 92L71 83L62 80L71 77L74 68Z" fill="#F3D5B5" opacity="0.9"/>
-          <circle cx="226" cy="74" r="3.5" fill="#D4A373" opacity="0.8"/>
-          <circle cx="64" cy="212" r="3" fill="#F3D5B5" opacity="0.6"/>
-
-          <path d="M188 106C188 97 196 94 196 85" stroke="#F3D5B5" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
-          <path d="M206 102C206 93 214 90 214 81" stroke="#D4A373" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
-
-          <g transform="translate(8, 4)">
-            <path d="M205 94L194 132" stroke="#D4A373" stroke-width="5" stroke-linecap="round"/>
-            <path d="M162 132H226L217 214C216.2 220.5 210.7 225 204.2 225H183.8C177.3 225 171.8 220.5 171 214L162 132Z" fill="url(#cupGrad)"/>
-            <path d="M166 152H222L215 212C214.4 217 210.2 220.5 205.2 220.5H182.8C177.8 220.5 173.6 217 173 212L166 152Z" fill="url(#coffeeGrad)"/>
-            <ellipse cx="194" cy="152" rx="28" ry="6" fill="#F6EBDD"/>
-            <path d="M160 132C160 116 175 106 194 106C213 106 228 116 228 132H160Z" fill="#FFFDF9" fill-opacity="0.35" stroke="#FFFDF9" stroke-width="2"/>
-            <rect x="157" y="130" width="74" height="6" rx="3" fill="#FFFDF9"/>
-          </g>
-
-          <g transform="translate(-4, 6)">
-            <circle cx="122" cy="176" r="64" fill="#140B07" fill-opacity="0.45"/>
-            <circle cx="118" cy="170" r="64" fill="url(#cookieBase)" stroke="#F3D5B5" stroke-opacity="0.35" stroke-width="2"/>
-            <path d="M84 142C92 146 98 143 103 137" stroke="#854820" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-            <path d="M138 198C145 192 152 194 157 199" stroke="#854820" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-            <path d="M76 182C83 180 87 185 89 191" stroke="#854820" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
-
-            <path d="M96 132C103 129 111 134 109 142C107 148 98 149 93 144C89 139 91 134 96 132Z" fill="#2C1810"/>
-            <path d="M136 144C144 142 150 149 146 157C143 162 134 161 131 155C128 150 131 145 136 144Z" fill="#24120B"/>
-            <path d="M112 164C121 162 127 169 124 177C121 183 111 182 108 175C105 169 107 165 112 164Z" fill="#2C1810"/>
-            <path d="M84 165C90 164 95 169 93 175C91 180 83 179 81 174C79 169 81 166 84 165Z" fill="#24120B"/>
-            <path d="M118 194C125 192 131 198 128 205C125 210 116 209 114 203C112 198 114 195 118 194Z" fill="#2C1810"/>
-            <circle cx="148" cy="176" r="5.5" fill="#2C1810"/>
-            <circle cx="96" cy="196" r="5" fill="#24120B"/>
-
-            <ellipse cx="98" cy="136" rx="3" ry="1.5" transform="rotate(-20 98 136)" fill="#7A523E" opacity="0.7"/>
-            <ellipse cx="114" cy="168" rx="3.5" ry="1.5" transform="rotate(-15 114 168)" fill="#7A523E" opacity="0.7"/>
-          </g>
-
-          <rect x="88" y="238" width="124" height="22" rx="11" fill="#D4A373" fill-opacity="0.2" stroke="#D4A373" stroke-opacity="0.5" stroke-width="1"/>
-          <text x="150" y="253" text-anchor="middle" fill="#F3D5B5" font-family="Playfair Display, serif" font-size="11" font-weight="700" letter-spacing="2.5">EST. 2026</text>
-        </svg>
+<!-- 2. MAIN APP -->
+<div id="app-shell" class="hidden">
+  <header>
+    <div class="nav-wrap">
+      <div class="logo-mini" onclick="switchView('splash')">
+        <span>🍪</span><span class="serif">Tremnhom bakery</span>
       </div>
-
-      <div class="space-y-2 mb-9">
-        <span class="inline-block px-3.5 py-1 rounded-full bg-cocoa/5 border border-cocoa/10 text-xs font-medium tracking-widest uppercase text-mocha">
-          Artisan Bakery & Specialty Café
-        </span>
-        <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-cocoa">
-          COOKIE <span class="text-caramel italic">&</span> CO.
-        </h1>
-        <p class="text-mocha/80 text-sm sm:text-base font-light max-w-xs mx-auto">
-          คุกกี้อบสดใหม่หอมกรุ่นจากเตา และเครื่องดื่มแก้วโปรดที่รังสรรค์เพื่อคุณ
-        </p>
+      <div class="nav-actions">
+        <button id="nav-shop-btn" class="btn-outline" onclick="switchView('shop')">หน้าร้านสั่งขนม</button>
+        <button id="nav-admin-btn" class="btn-outline" onclick="openAdminGate()">จัดการร้าน / Admin</button>
       </div>
-
-      <button onclick="enterApp()" class="group relative overflow-hidden inline-flex items-center justify-center gap-3 px-9 py-4 rounded-full bg-cocoa text-cream font-medium text-lg shadow-[0_14px_30px_-6px_rgba(44,30,22,0.35)] hover:bg-mocha active:scale-95 transition-all duration-300 cursor-pointer">
-        <span class="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-shimmer"></span>
-        <span>เริ่มต้นสั่งความอร่อย</span>
-        <i data-lucide="arrow-right" class="w-5 h-5 text-gold group-hover:translate-x-1.5 transition-transform duration-300"></i>
-      </button>
     </div>
-  </section>
+  </header>
 
+  <!-- CUSTOMER SHOP VIEW -->
+  <main id="shop-view" class="container animate-in">
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab-btn active" data-cat="bakery" onclick="setCategory('bakery', this)">🍪 เมนูขนม &amp; อาหาร</button>
+        <button class="tab-btn" data-cat="drink" onclick="setCategory('drink', this)">🧋 เมนูเครื่องดื่ม</button>
+      </div>
+      <input type="text" id="search-input" class="search-box" placeholder="ค้นหาเมนูอร่อย..." oninput="renderMenu()">
+    </div>
 
-  <!-- =========================================================
-       2. MAIN APPLICATION SHELL
-  ========================================================== -->
-  <div id="main-app" class="min-h-screen flex flex-col opacity-0 transition-opacity duration-700">
+    <div class="shop-grid">
+      <section>
+        <div id="menu-grid" class="menu-grid"></div>
+      </section>
 
-    <!-- Sticky Glass Header -->
-    <header class="sticky top-0 z-30 glass-header border-b border-cocoa/10">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2 sm:gap-3">
+      <aside class="cart-box">
+        <h2 style="font-size:1.25rem; margin-bottom:4px;">🛒 ตะกร้าของฉัน</h2>
+        <p style="font-size:.85rem; color:var(--muted);">เลือกขนาดและเมนู แล้วกรอกชื่อเพื่อส่งออเดอร์</p>
+        <div id="cart-items" class="cart-items"></div>
+        <div class="total-row">
+          <span>ยอดรวมทั้งหมด</span>
+          <span id="cart-total">฿0</span>
+        </div>
+        <div class="field">
+          <label>ชื่อผู้สั่ง / ช่องทางติดต่อ *</label>
+          <input type="text" id="cust-name" placeholder="เช่น คุณพลอย / IG. abcdefg.56 ">
+        </div>
+        <div class="field">
+          <label>ส่งที่... / เพิ่มเติม (ถ้ามี)</label>
+          <textarea id="cust-note" rows="2" placeholder="ส่งที่ รร.กขคง / เช่น โรยเกลือเพิ่ม เขียนโน้ต รักนะงุงิ"></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="submitOrder()">ยืนยันการสั่งซื้อ</button>
+      </aside>
+    </div>
+  </main>
 
-        <button onclick="showSplash()" class="flex items-center gap-3 text-left group focus:outline-none">
-          <div class="w-10 h-10 rounded-2xl bg-cocoa flex items-center justify-center text-gold shadow-md group-hover:scale-105 transition-transform">
-            <i data-lucide="cookie" class="w-5 h-5"></i>
+  <!-- ADMIN DASHBOARD VIEW -->
+  <main id="admin-view" class="container hidden animate-in">
+    <div class="admin-header">
+      <div>
+        <h2 class="serif" style="font-size:2rem;">ระบบจัดการหลังบ้าน (Admin)</h2>
+        <p style="color:var(--muted); font-size:.92rem;">ดูรายการสั่งซื้อของลูกค้า และปรับแต่งเมนู ขนาด และราคาได้ตามต้องการ</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="setAdminTab('orders', this)">📋 รายการสั่งซื้อ (<span id="order-count">0</span>)</button>
+        <button class="tab-btn" onclick="setAdminTab('products', this)">🧁 จัดการเมนู</button>
+      </div>
+    </div>
+
+    <!-- Orders Tab -->
+    <div id="admin-orders-panel">
+      <div id="orders-list"></div>
+    </div>
+
+    <!-- Products Tab -->
+    <div id="admin-products-panel" class="hidden">
+      <div style="margin-bottom:16px; display:flex; justify-content:flex-end;">
+        <button class="btn-primary" style="padding:10px 22px; font-size:.95rem;" onclick="openProductModal()">+ เพิ่มเมนูใหม่</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>รูปภาพ</th><th>ชื่อเมนู</th><th>หมวดหมู่</th><th>ตัวเลือกขนาด &amp; ราคา</th><th>สถานะ</th><th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="admin-menu-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL: ADMIN LOGIN -->
+<div id="login-modal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:420px;">
+    <h3 style="font-size:1.3rem; margin-bottom:6px;">🔐 เข้าสู่ระบบเจ้าของร้าน</h3>
+    <p style="color:var(--muted); font-size:.9rem; margin-bottom:16px;">กรอกรหัสผ่านเพื่อดูออเดอร์และแก้ไขเมนู</p>
+    <div class="field">
+      <input type="password" id="admin-pass" placeholder="กรอกรหัสผ่านแอดมิน" onkeydown="if(event.key==='Enter') verifyAdmin()">
+    </div>
+    <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+      <button class="btn-outline" onclick="toggleModal('login-modal', false)">ยกเลิก</button>
+      <button class="btn-primary" style="padding:10px 24px;" onclick="verifyAdmin()">เข้าสู่ระบบ</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD / EDIT PRODUCT -->
+<div id="product-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="prod-modal-title" style="font-size:1.3rem; margin-bottom:14px;">เพิ่มเมนูใหม่</h3>
+    <input type="hidden" id="edit-id">
+    <div class="field"><label>ชื่อเมนู *</label><input type="text" id="prod-name" placeholder="เช่น ซอฟต์คุกกี้ดาร์กช็อกโกแลต"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div class="field">
+        <label>หมวดหมู่</label>
+        <select id="prod-cat">
+          <option value="bakery">เมนูขนม &amp; อาหาร</option>
+          <option value="drink">เมนูเครื่องดื่ม</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>สถานะสินค้า</label>
+        <select id="prod-avail">
+          <option value="true">พร้อมขาย</option>
+          <option value="false">สินค้าหมด</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Custom Sizes & Prices Section -->
+    <div class="field">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <label style="margin:0;">ตัวเลือกขนาด &amp; ราคา (แก้ไขข้อความได้อิสระ) *</label>
+        <button type="button" class="btn-outline" style="padding:4px 12px; font-size:.8rem;" onclick="addSizeRow()">+ เพิ่มขนาด</button>
+      </div>
+      <div id="size-rows-container"></div>
+    </div>
+
+    <div class="field"><label>คำอธิบายสั้นๆ</label><input type="text" id="prod-desc" placeholder="รายละเอียดวัตถุดิบหรือรสชาติ"></div>
+    <div class="field"><label>ลิงก์รูปภาพ (URL)</label><input type="text" id="prod-img" placeholder="https://..."></div>
+
+    <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+      <button class="btn-outline" onclick="toggleModal('product-modal', false)">ยกเลิก</button>
+      <button class="btn-primary" style="padding:10px 24px;" onclick="saveProduct()">บันทึกข้อมูล</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const ADMIN_PASSCODE = '090966';
+
+  const DEFAULT_PRODUCTS = [
+    {
+      id: 1, name: 'Classic Choc Chip Soft Cookie', cat: 'bakery',
+      desc: 'ซอฟต์คุกกี้เนยแท้ฉ่ำๆ สอดไส้ดาร์กช็อกโกแลตเบลเยียม 70%',
+      img: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=600&q=80',
+      avail: true,
+      sizes: [
+        { label: 'ชิ้นเดี่ยว (1 ชิ้น)', price: 65 },
+        { label: 'กล่องเล็ก (4 ชิ้น)', price: 245 },
+        { label: 'กล่องใหญ่ (6 ชิ้น)', price: 360 }
+      ]
+    },
+    {
+      id: 2, name: 'Matcha White Choc Macadamia', cat: 'bakery',
+      desc: 'คุกกี้มัทฉะแท้จากอุจิ ตัดรสหวานละมุนด้วยไวท์ช็อกและแมคคาเดเมีย',
+      img: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=600&q=80',
+      avail: true,
+      sizes: [
+        { label: 'ชิ้นเดี่ยว (1 ชิ้น)', price: 75 },
+        { label: 'กล่องเล็ก (4 ชิ้น)', price: 285 }
+      ]
+    },
+    {
+      id: 3, name: 'Red Velvet Cream Cheese', cat: 'bakery',
+      desc: 'คุกกี้เรดเวลเวทเนื้อนุ่มละมุน สอดไส้ครีมชีสสูตรพิเศษตรงกลาง',
+      img: 'https://images.unsplash.com/photo-1618923850107-d1a234d7a73a?auto=format&fit=crop&w=600&q=80',
+      avail: true,
+      sizes: [
+        { label: 'ชิ้นเดี่ยว (1 ชิ้น)', price: 79 },
+        { label: 'กล่องเล็ก (4 ชิ้น)', price: 300 }
+      ]
+    },
+    {
+      id: 4, name: 'Butter Croissant & Ham Cheese', cat: 'bakery',
+      desc: 'ครัวซองต์เนยฝรั่งเศสอบกรอบ สอดไส้แฮมรมควันและเชดดาร์ชีส',
+      img: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80',
+      avail: true,
+      sizes: [
+        { label: 'ไซส์ปกติ', price: 95 },
+        { label: 'เซ็ตคู่เครื่องดื่ม', price: 159 }
+      ]
+    },
+    {
+      id: 5, name: 'Iced Caramel Macchiato', cat: 'drink',
+      desc: 'เอสเพรสโซคั่วกลางราดบนนมสดและซอสคาราเมลโฮมเมดหอมกรุ่น',
+      img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80',
+      avail: true,
+      sizes: [
+        { label: 'แก้ว 16 oz (M)', price: 85 },
+        { label: 'แก้ว 22 oz (L)', price: 100 }
+      ]
+    },
+    {
+      id: 6, name: 'Uji Matcha Latte', cat: 'drink',
+      desc: 'ชาเขียวมัทฉะพรีเมียมตีสด ผสมนมสดเย็นฉ่ำ หวานกำลังดี',
+      img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80',
+      avail: true,
+      sizes: [
+        { label: 'แก้ว 16 oz (M)', price: 90 },
+        { label: 'แก้ว 22 oz (L)', price: 110 }
+      ]
+    },
+    {
+      id: 7, name: 'Belgian Dark Cocoa', cat: 'drink',
+      desc: 'โกโก้เข้มข้นสไตล์เบลเยียม ท็อปด้วยฟองนมนุ่มละมุน',
+      img: 'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=600&q=80',
+      avail: true,
+      sizes: [
+        { label: 'แก้ว 16 oz (M)', price: 80 },
+        { label: 'แก้ว 22 oz (L)', price: 95 }
+      ]
+    },
+    {
+      id: 8, name: 'Yuzu Honey Sparkling', cat: 'drink',
+      desc: 'ส้มยูซุแท้ผสมน้ำผึ้งป่าและโซดาซ่า สดชื่นคลายร้อน',
+      img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80',
+      avail: true,
+      sizes: [
+        { label: 'แก้ว 16 oz (M)', price: 85 },
+        { label: 'แก้ว 22 oz (L)', price: 100 }
+      ]
+    }
+  ];
+
+  // โหลดข้อมูลและรองรับโครงสร้างเก่าอัตโนมัติ (เผื่อมีข้อมูลค้างในเครื่อง)
+  let rawProducts = JSON.parse(localStorage.getItem('cc_products_v2')) || DEFAULT_PRODUCTS;
+  let products = rawProducts.map(p => ({
+    ...p,
+    sizes: (p.sizes && p.sizes.length) ? p.sizes : [{ label: 'ขนาดมาตรฐาน', price: p.price || 65 }]
+  }));
+
+  let orders = JSON.parse(localStorage.getItem('cc_orders')) || [];
+  let cart = [];
+  let currentCat = 'bakery';
+  let isAdminAuth = false;
+  let selectedSizeIdx = {}; // เก็บ index ขนาดที่ลูกค้ากดเลือกในแต่ละการ์ด
+
+  const saveData = () => {
+    localStorage.setItem('cc_products_v2', JSON.stringify(products));
+    localStorage.setItem('cc_orders', JSON.stringify(orders));
+  };
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+  }
+
+  function toggleModal(id, show) {
+    $(id).classList.toggle('hidden', !show);
+  }
+
+  function switchView(view) {
+    $('splash-screen').classList.toggle('hidden', view !== 'splash');
+    $('app-shell').classList.toggle('hidden', view === 'splash');
+    $('shop-view').classList.toggle('hidden', view !== 'shop');
+    $('admin-view').classList.toggle('hidden', view !== 'admin');
+    if (view === 'shop') { renderMenu(); renderCart(); }
+    if (view === 'admin') { renderOrders(); renderAdminProducts(); }
+  }
+
+  function setCategory(cat, btn) {
+    currentCat = cat;
+    document.querySelectorAll('#shop-view .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMenu();
+  }
+
+  function selectCardSize(prodId, idx) {
+    selectedSizeIdx[prodId] = idx;
+    renderMenu();
+  }
+
+  function renderMenu() {
+    const q = $('search-input').value.trim().toLowerCase();
+    const list = products.filter(p => p.cat === currentCat && (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
+    $('menu-grid').innerHTML = list.length ? list.map(p => {
+      const sIdx = (selectedSizeIdx[p.id] !== undefined && p.sizes[selectedSizeIdx[p.id]]) ? selectedSizeIdx[p.id] : 0;
+      const activeSize = p.sizes[sIdx];
+      return `
+      <article class="card animate-in">
+        <div class="card-img-wrap">
+          <img class="card-img" src="${p.img || 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=600&q=80'}" alt="${p.name}">
+          <span class="badge ${p.avail ? '' : 'soldout'}">${p.avail ? (p.cat === 'bakery' ? 'อบสดใหม่' : 'ชงแก้วต่อแก้ว') : 'สินค้าหมด'}</span>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">${p.name}</h3>
+          <p class="card-desc">${p.desc}</p>
+
+          <!-- ปุ่มเลือกขนาด -->
+          <div class="size-selector">
+            ${p.sizes.map((s, idx) => `
+              <button type="button" class="size-pill ${idx === sIdx ? 'active' : ''}" onclick="selectCardSize(${p.id}, ${idx})">
+                ${s.label}
+              </button>
+            `).join('')}
           </div>
+
+          <div class="card-foot">
+            <span class="price">฿${activeSize.price}</span>
+            <button class="btn-add" ${p.avail ? '' : 'disabled'} onclick="addToCart(${p.id})">
+              ${p.avail ? '+ เพิ่มลงตะกร้า' : 'หมดชั่วคราว'}
+            </button>
+          </div>
+        </div>
+      </article>
+    `}).join('') : `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px;">ไม่พบเมนูที่ค้นหา</p>`;
+  }
+
+  function addToCart(id) {
+    const item = products.find(p => p.id === id);
+    if (!item || !item.avail) return;
+    const sIdx = (selectedSizeIdx[id] !== undefined && item.sizes[selectedSizeIdx[id]]) ? selectedSizeIdx[id] : 0;
+    const chosenSize = item.sizes[sIdx];
+    const cartKey = `${item.id}_${chosenSize.label}`;
+
+    const found = cart.find(c => c.key === cartKey);
+    if (found) {
+      found.qty++;
+    } else {
+      cart.push({
+        key: cartKey,
+        id: item.id,
+        name: item.name,
+        sizeLabel: chosenSize.label,
+        price: chosenSize.price,
+        qty: 1
+      });
+    }
+    renderCart();
+    showToast(`เพิ่ม "${item.name} (${chosenSize.label})" แล้ว`);
+  }
+
+  function updateQty(key, delta) {
+    const idx = cart.findIndex(c => c.key === key);
+    if (idx === -1) return;
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function renderCart() {
+    const box = $('cart-items');
+    if (!cart.length) {
+      box.innerHTML = `<p style="text-align:center; color:var(--muted); padding:24px 0; font-size:.9rem;">ยังไม่มีรายการในตะกร้า</p>`;
+      $('cart-total').textContent = '฿0';
+      return;
+    }
+    let total = 0;
+    box.innerHTML = cart.map(c => {
+      total += c.price * c.qty;
+      return `
+        <div class="cart-item">
           <div>
-            <div class="font-serif font-bold text-lg sm:text-xl leading-none text-cocoa tracking-tight">
-              COOKIE <span class="text-caramel">&</span> CO.
-            </div>
-            <div class="text-[11px] text-mocha/70 mt-0.5 hidden sm:block">Artisan Bakery & Café</div>
+            <div style="font-weight:600; font-size:.92rem;">${c.name}</div>
+            <div style="color:var(--accent-dark); font-size:.8rem; font-weight:500;">ขนาด: ${c.sizeLabel}</div>
+            <div style="color:var(--muted); font-size:.82rem;">฿${c.price} x ${c.qty}</div>
           </div>
-        </button>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="updateQty('${c.key.replace(/'/g, "\\'")}', -1)">-</button>
+            <span style="font-weight:600; min-width:18px; text-align:center;">${c.qty}</span>
+            <button class="qty-btn" onclick="updateQty('${c.key.replace(/'/g, "\\'")}', 1)">+</button>
+          </div>
+        </div>`;
+    }).join('');
+    $('cart-total').textContent = `฿${total}`;
+  }
 
-        <div class="flex items-center gap-2 sm:gap-2.5">
-          <button onclick="openSourceCodeModal()" title="ดูและคัดลอกโค้ดเว็บนี้" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-full text-xs sm:text-sm font-medium border border-cocoa/15 bg-white/80 hover:bg-latte text-cocoa transition-all shadow-2xs cursor-pointer">
-            <i data-lucide="code-2" class="w-4 h-4 text-caramel"></i>
-            <span class="hidden md:inline">โค้ดเว็บ</span>
-          </button>
+  function submitOrder() {
+    const customer = $('cust-name').value.trim();
+    const note = $('cust-note').value.trim();
+    if (!cart.length) return showToast('กรุณาเลือกเมนูอย่างน้อย 1 รายการ');
+    if (!customer) return showToast('กรุณากรอกชื่อผู้สั่งและช่องทางติดต่อ');
 
-          <button id="mode-toggle-btn" onclick="handleModeToggle()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full text-xs sm:text-sm font-medium border border-cocoa/15 bg-white/80 hover:bg-latte text-cocoa transition-all shadow-sm cursor-pointer">
-            <i id="mode-icon" data-lucide="shield-check" class="w-4 h-4 text-caramel"></i>
-            <span id="mode-label">จัดการร้าน / Admin</span>
-            <span id="pending-order-dot" class="hidden w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-          </button>
+    const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+    orders.unshift({
+      id: 'ORD-' + Date.now().toString().slice(-5),
+      customer, note,
+      items: JSON.parse(JSON.stringify(cart)),
+      total, status: 'pending',
+      time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+    });
+    saveData();
+    cart = [];
+    $('cust-name').value = '';
+    $('cust-note').value = '';
+    renderCart();
+    showToast('ส่งออเดอร์เรียบร้อย! ขอบคุณที่อุดหนุนนะคะ');
+  }
 
-          <button id="cart-trigger-btn" onclick="toggleCartDrawer(true)" class="relative inline-flex
+  /* ADMIN LOGIC */
+  function openAdminGate() {
+    if (isAdminAuth) return switchView('admin');
+    $('admin-pass').value = '';
+    toggleModal('login-modal', true);
+    setTimeout(() => $('admin-pass').focus(), 100);
+  }
+
+  function verifyAdmin() {
+    if ($('admin-pass').value === ADMIN_PASSCODE) {
+      isAdminAuth = true;
+      toggleModal('login-modal', false);
+      switchView('admin');
+      showToast('เข้าสู่ระบบเจ้าของร้านสำเร็จ');
+    } else {
+      showToast('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
+    }
+  }
+
+  function setAdminTab(tab, btn) {
+    document.querySelectorAll('#admin-view .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $('admin-orders-panel').classList.toggle('hidden', tab !== 'orders');
+    $('admin-products-panel').classList.toggle('hidden', tab !== 'products');
+  }
+
+  function renderOrders() {
+    $('order-count').textContent = orders.length;
+    const statusMap = {
+      pending: ['รอดำเนินการ', 'st-pending'],
+      baking: ['กำลังเตรียมออเดอร์', 'st-baking'],
+      done: ['เสิร์ฟแล้ว / เสร็จสิ้น', 'st-done']
+    };
+    $('orders-list').innerHTML = orders.length ? orders.map(o => `
+      <div class="order-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <strong style="font-size:1.08rem;">👤 ${o.customer}</strong>
+            <span style="color:var(--muted); font-size:.85rem; margin-left:8px;">#${o.id} • เวลา ${o.time} น.</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="status-pill ${statusMap[o.status][1]}">${statusMap[o.status][0]}</span>
+            <select onchange="changeOrderStatus('${o.id}', this.value)" style="padding:5px 10px; border-radius:999px; border:1px solid var(--border); font-size:.82rem;">
+              <option value="pending" ${o.status==='pending'?'selected':''}>รอดำเนินการ</option>
+              <option value="baking" ${o.status==='baking'?'selected':''}>กำลังเตรียม</option>
+              <option value="done" ${o.status==='done'?'selected':''}>เสร็จสิ้น</option>
+            </select>
+          </div>
+        </div>
+        <ul style="list-style:none; margin-bottom:10px; font-size:.92rem;">
+          ${o.items.map(i => `<li>• ${i.name} ${i.sizeLabel ? `<span style="color:var(--accent-dark);">[${i.sizeLabel}]</span>` : ''} <strong>x${i.qty}</strong> (฿${i.price * i.qty})</li>`).join('')}
+        </ul>
+        ${o.note ? `<div style="font-size:.85rem; color:var(--accent-dark); margin-bottom:8px;">📝 หมายเหตุ: ${o.note}</div>` : ''}
+        <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:8px;">
+          <strong style="color:var(--accent-dark);">ยอดสุทธิ: ฿${o.total}</strong>
+          <button style="color:var(--err); font-size:.84rem;" onclick="deleteOrder('${o.id}')">ลบรายการ</button>
+        </div>
+      </div>
+    `).join('') : `<div class="order-card" style="text-align:center; color:var(--muted); padding:40px;">ยังไม่มีรายการสั่งซื้อจากลูกค้า</div>`;
+  }
+
+  function changeOrderStatus(id, status) {
+    const o = orders.find(x => x.id === id);
+    if (o) { o.status = status; saveData(); renderOrders(); showToast('อัปเดตสถานะออเดอร์แล้ว'); }
+  }
+
+  function deleteOrder(id) {
+    orders = orders.filter(x => x.id !== id);
+    saveData(); renderOrders();
+    showToast('ลบรายการสั่งซื้อแล้ว');
+  }
+
+  function renderAdminProducts() {
+    $('admin-menu-tbody').innerHTML = products.map(p => `
+      <tr>
+        <td><img src="${p.img}" style="width:48px; height:48px; object-fit:cover; border-radius:10px;"></td>
+        <td><strong>${p.name}</strong><div style="font-size:.8rem; color:var(--muted);">${p.desc}</div></td>
+        <td>${p.cat === 'bakery' ? 'ขนม & อาหาร' : 'เครื่องดื่ม'}</td>
+        <td>
+          ${p.sizes.map(s => `<div style="font-size:.85rem;">• ${s.label}: <strong>฿${s.price}</strong></div>`).join('')}
+        </td>
+        <td><span class="status-pill ${p.avail ? 'st-done' : 'st-pending'}">${p.avail ? 'พร้อมขาย' : 'สินค้าหมด'}</span></td>
+        <td>
+          <button class="btn-outline" style="padding:5px 12px; font-size:.82rem;" onclick="openProductModal(${p.id})">แก้ไข</button>
+          <button style="color:var(--err); margin-left:8px; font-size:.82rem;" onclick="deleteProduct(${p.id})">ลบ</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  /* จัดการแถวขนาดและราคาใน Modal */
+  function addSizeRow(label = '', price = '') {
+    const container = $('size-rows-container');
+    const row = document.createElement('div');
+    row.className = 'size-row';
+    row.innerHTML = `
+      <input type="text" class="sz-label" placeholder="ชื่อขนาด เช่น ชิ้นเดี่ยว / กล่อง 4 ชิ้น / ไซส์ L" value="${label.replace(/"/g, '&quot;')}">
+      <input type="number" class="sz-price" placeholder="ราคา (บาท)" value="${price}">
+      <button type="button" class="btn-del-row" title="ลบขนาดนี้" onclick="removeSizeRow(this)">✕</button>
+    `;
+    container.appendChild(row);
+  }
+
+  function removeSizeRow(btn) {
+    const container = $('size-rows-container');
+    if (container.children.length <= 1) {
+      return showToast('ต้องมีตัวเลือกขนาดอย่างน้อย 1 รายการ');
+    }
+    btn.parentElement.remove();
+  }
+
+  function openProductModal(id = null) {
+    const p = id ? products.find(x => x.id === id) : null;
+    $('prod-modal-title').textContent = p ? 'แก้ไขข้อมูลเมนู & ขนาด' : 'เพิ่มเมนูใหม่';
+    $('edit-id').value = p ? p.id : '';
+    $('prod-name').value = p ? p.name : '';
+    $('prod-cat').value = p ? p.cat : 'bakery';
+    $('prod-desc').value = p ? p.desc : '';
+    $('prod-img').value = p ? p.img : '';
+    $('prod-avail').value = p ? String(p.avail) : 'true';
+
+    // โหลดรายการขนาดเดิม หรือสร้างแถวเริ่มต้น 2 ขนาดสำหรับเมนูใหม่
+    const container = $('size-rows-container');
+    container.innerHTML = '';
+    if (p && p.sizes && p.sizes.length) {
+      p.sizes.forEach(s => addSizeRow(s.label, s.price));
+    } else {
+      addSizeRow('ขนาดปกติ', '');
+      addSizeRow('ขนาดใหญ่ / ยกกล่อง', '');
+    }
+
+    toggleModal('product-modal', true);
+  }
+
+  function saveProduct() {
+    const id = $('edit-id').value;
+    const name = $('prod-name').value.trim();
+    if (!name) return showToast('กรุณากรอกชื่อเมนู');
+
+    // อ่านค่าจากแถวตัวเลือกขนาดทั้งหมด
+    const rows = document.querySelectorAll('#size-rows-container .size-row');
+    const sizes = [];
+    for (const r of rows) {
+      const label = r.querySelector('.sz-label').value.trim();
+      const price = Number(r.querySelector('.sz-price').value);
+      if (!label || price <= 0) {
+        return showToast('กรุณากรอกชื่อขนาดและราคาให้ครบถ้วน');
+      }
+      sizes.push({ label, price });
+    }
+
+    const payload = {
+      id: id ? Number(id) : Date.now(),
+      name,
+      cat: $('prod-cat').value,
+      sizes,
+      desc: $('prod-desc').value.trim() || 'เมนูแนะนำประจำร้าน',
+      img: $('prod-img').value.trim() || 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=600&q=80',
+      avail: $('prod-avail').value === 'true'
+    };
+
+    if (id) {
+      const idx = products.findIndex(x => x.id === Number(id));
+      if (idx > -1) products[idx] = payload;
+    } else {
+      products.unshift(payload);
+    }
+    selectedSizeIdx[payload.id] = 0; // รีเซ็ตการเลือกขนาดกลับไปอันแรก
+    saveData();
+    toggleModal('product-modal', false);
+    renderAdminProducts();
+    renderMenu();
+    showToast('บันทึกข้อมูลเมนูเรียบร้อย');
+  }
+
+  function deleteProduct(id) {
+    products = products.filter(x => x.id !== id);
+    saveData(); renderAdminProducts(); renderMenu();
+    showToast('ลบเมนูเรียบร้อยแล้ว');
+  }
+</script>
+</body>
+</html>
