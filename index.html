@@ -643,11 +643,15 @@
     if (!cart.length) return showToast('กรุณาเลือกเมนูอย่างน้อย 1 รายการ');
     if (!customer) return showToast('กรุณากรอกชื่อผู้สั่งและช่องทางติดต่อ');
 
+    if (!window.cloudApi.createOrder) {
+      return showToast('กำลังเชื่อมต่อฐานข้อมูล กรุณารอสักครู่แล้วกดใหม่อีกครั้ง');
+    }
+
     const btn = $('btn-submit-order');
     btn.disabled = true;
     btn.textContent = 'กำลังส่งออเดอร์...';
 
-    const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const total = Number(cart.reduce((sum, i) => sum + Number(i.price) * Number(i.qty), 0));
     const now = Date.now();
     const orderPayload = {
       id: 'ORD-' + now.toString().slice(-5),
@@ -661,12 +665,7 @@
     };
 
     try {
-      if (window.cloudApi.createOrder) {
-        await window.cloudApi.createOrder(orderPayload);
-      } else {
-        orders.unshift({ docId: String(now), ...orderPayload });
-        renderOrders();
-      }
+      await window.cloudApi.createOrder(orderPayload);
       cart = [];
       $('cust-name').value = '';
       $('cust-note').value = '';
@@ -674,7 +673,7 @@
       showToast('ส่งออเดอร์เรียบร้อย! ขอบคุณที่อุดหนุนนะคะ');
     } catch (err) {
       console.error('Submit order error:', err);
-      showToast('ส่งออเดอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      showToast(`ส่งออเดอร์ไม่สำเร็จ (${err.code || 'ลองใหม่อีกครั้ง'})`);
     } finally {
       btn.disabled = false;
       btn.textContent = 'ยืนยันการสั่งซื้อ';
@@ -911,9 +910,7 @@
     addDoc,
     updateDoc,
     deleteDoc,
-    onSnapshot,
-    query,
-    orderBy
+    onSnapshot
   } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -931,7 +928,8 @@
   let hasSeededProducts = false;
 
   window.cloudApi.createOrder = async (orderPayload) => {
-    await addDoc(collection(db, 'orders'), orderPayload);
+    const ref = await addDoc(collection(db, 'orders'), orderPayload);
+    return ref.id;
   };
 
   window.cloudApi.updateOrderStatus = async (docId, status) => {
@@ -954,8 +952,12 @@
     setCloudStatus('online', '🟢 ออนไลน์ (เรียลไทม์)');
     if (snapshot.empty && !hasSeededProducts) {
       hasSeededProducts = true;
-      for (const item of DEFAULT_PRODUCTS) {
-        await setDoc(doc(db, 'products', String(item.id)), item);
+      try {
+        for (const item of DEFAULT_PRODUCTS) {
+          await setDoc(doc(db, 'products', String(item.id)), item);
+        }
+      } catch (e) {
+        console.warn('Seed products skipped:', e.code || e);
       }
       return;
     }
@@ -978,17 +980,17 @@
     setCloudStatus('offline', `🔴 ${err.code || 'เชื่อมต่อคลาวด์ขัดข้อง'}`);
   });
 
-  const ordersQuery = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
-  onSnapshot(ordersQuery, (snapshot) => {
+  onSnapshot(collection(db, 'orders'), (snapshot) => {
     setCloudStatus('online', '🟢 ออนไลน์ (เรียลไทม์)');
     orders = snapshot.docs.map(d => ({
       docId: d.id,
       ...d.data()
     }));
+    orders.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
     renderOrders();
   }, (err) => {
     console.error('Orders sync error:', err);
-    setCloudStatus('offline', `🔴 ${err.code || 'เชื่อมต่อคลาวด์ขัดข้อง'}`);
+    setCloudStatus('offline', `🔴 ${err.code || 'อ่านออเดอร์ไม่ได้'}`);
   });
 </script>
 
