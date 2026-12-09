@@ -166,6 +166,24 @@
     .field input:focus, .field textarea:focus { border-color: var(--accent); }
     .total-row { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; margin: 14px 0; }
 
+    /* Admin Summary Stats */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px 20px; box-shadow: 0 6px 18px rgba(44,30,22,.05);
+    }
+    .stat-card.highlight {
+      background: linear-gradient(135deg, #FFF7EC 0%, #F6E6D2 100%);
+      border-color: #E2C3A3;
+    }
+    .stat-label { font-size: .84rem; color: var(--muted); font-weight: 500; margin-bottom: 4px; }
+    .stat-val { font-size: 1.65rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .stat-card.highlight .stat-val { color: var(--accent-dark); }
+    .stat-sub { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+
     /* Admin View */
     .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
     .order-card {
@@ -317,6 +335,20 @@
 
     <!-- Orders Tab -->
     <div id="admin-orders-panel">
+      <!-- Summary Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">📦 จำนวนออเดอร์ทั้งหมด</div>
+          <div class="stat-val" id="stat-total-orders">0 ออเดอร์</div>
+          <div class="stat-sub" id="stat-order-breakdown">รอดำเนินการ 0 • เสร็จสิ้น 0</div>
+        </div>
+        <div class="stat-card highlight">
+          <div class="stat-label">💰 ยอดขายสุทธิทั้งหมด</div>
+          <div class="stat-val" id="stat-total-revenue">฿0</div>
+          <div class="stat-sub" id="stat-done-revenue">เสร็จสิ้นแล้ว ฿0</div>
+        </div>
+      </div>
+
       <div id="orders-list"></div>
     </div>
 
@@ -501,6 +533,19 @@
     deleteProduct: null
   };
 
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatMoney(num) {
+    return Number(num || 0).toLocaleString('th-TH');
+  }
+
   function setCloudStatus(state, text) {
     const badge = $('cloud-status');
     if (!badge) return;
@@ -548,27 +593,28 @@
     const list = products.filter(p => p.cat === currentCat && (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
     $('menu-grid').innerHTML = list.length ? list.map(p => {
       const pid = String(p.id);
+      const safePid = escapeHtml(pid);
       const sIdx = (selectedSizeIdx[pid] !== undefined && p.sizes[selectedSizeIdx[pid]]) ? selectedSizeIdx[pid] : 0;
       const activeSize = p.sizes[sIdx];
       return `
       <article class="card animate-in">
         <div class="card-img-wrap">
-          <img class="card-img" src="${p.img || 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=600&q=80'}" alt="${p.name}">
+          <img class="card-img" src="${escapeHtml(p.img) || 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=600&q=80'}" alt="${escapeHtml(p.name)}">
           <span class="badge ${p.avail ? '' : 'soldout'}">${p.avail ? (p.cat === 'bakery' ? 'อบสดใหม่' : 'ชงแก้วต่อแก้ว') : 'สินค้าหมด'}</span>
         </div>
         <div class="card-body">
-          <h3 class="card-title">${p.name}</h3>
-          <p class="card-desc">${p.desc}</p>
+          <h3 class="card-title">${escapeHtml(p.name)}</h3>
+          <p class="card-desc">${escapeHtml(p.desc)}</p>
           <div class="size-selector">
             ${p.sizes.map((s, idx) => `
-              <button type="button" class="size-pill ${idx === sIdx ? 'active' : ''}" onclick="selectCardSize('${pid}', ${idx})">
-                ${s.label}
+              <button type="button" class="size-pill ${idx === sIdx ? 'active' : ''}" onclick="selectCardSize('${safePid}', ${idx})">
+                ${escapeHtml(s.label)}
               </button>
             `).join('')}
           </div>
           <div class="card-foot">
-            <span class="price">฿${activeSize.price}</span>
-            <button class="btn-add" ${p.avail ? '' : 'disabled'} onclick="addToCart('${pid}')">
+            <span class="price">฿${formatMoney(activeSize.price)}</span>
+            <button class="btn-add" ${p.avail ? '' : 'disabled'} onclick="addToCart('${safePid}')">
               ${p.avail ? '+ เพิ่มลงตะกร้า' : 'หมดชั่วคราว'}
             </button>
           </div>
@@ -620,21 +666,22 @@
     let total = 0;
     box.innerHTML = cart.map(c => {
       total += c.price * c.qty;
+      const safeKey = escapeHtml(c.key);
       return `
         <div class="cart-item">
           <div>
-            <div style="font-weight:600; font-size:.92rem;">${c.name}</div>
-            <div style="color:var(--accent-dark); font-size:.8rem; font-weight:500;">ขนาด: ${c.sizeLabel}</div>
-            <div style="color:var(--muted); font-size:.82rem;">฿${c.price} x ${c.qty}</div>
+            <div style="font-weight:600; font-size:.92rem;">${escapeHtml(c.name)}</div>
+            <div style="color:var(--accent-dark); font-size:.8rem; font-weight:500;">ขนาด: ${escapeHtml(c.sizeLabel)}</div>
+            <div style="color:var(--muted); font-size:.82rem;">฿${formatMoney(c.price)} x ${c.qty}</div>
           </div>
           <div class="qty-ctrl">
-            <button class="qty-btn" onclick="updateQty('${c.key.replace(/'/g, "\\'")}', -1)">-</button>
+            <button class="qty-btn" onclick="updateQty('${safeKey}', -1)">-</button>
             <span style="font-weight:600; min-width:18px; text-align:center;">${c.qty}</span>
-            <button class="qty-btn" onclick="updateQty('${c.key.replace(/'/g, "\\'")}', 1)">+</button>
+            <button class="qty-btn" onclick="updateQty('${safeKey}', 1)">+</button>
           </div>
         </div>`;
     }).join('');
-    $('cart-total').textContent = `฿${total}`;
+    $('cart-total').textContent = `฿${formatMoney(total)}`;
   }
 
   async function submitOrder() {
@@ -706,22 +753,38 @@
   }
 
   function renderOrders() {
-    $('order-count').textContent = orders.length;
+    const totalCount = orders.length;
+    const totalRevenue = orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+    const doneOrders = orders.filter(o => o.status === 'done');
+    const doneRevenue = doneOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+    const activeCount = totalCount - doneOrders.length;
+
+    $('order-count').textContent = totalCount;
+    if ($('stat-total-orders')) {
+      $('stat-total-orders').textContent = `${formatMoney(totalCount)} ออเดอร์`;
+      $('stat-order-breakdown').textContent = `ยังไม่เสร็จสิ้น ${activeCount} • เสร็จสิ้น ${doneOrders.length}`;
+      $('stat-total-revenue').textContent = `฿${formatMoney(totalRevenue)}`;
+      $('stat-done-revenue').textContent = `ยอดที่เสร็จสิ้นแล้ว ฿${formatMoney(doneRevenue)}`;
+    }
+
     const statusMap = {
       pending: ['รอดำเนินการ', 'st-pending'],
       baking: ['กำลังเตรียมออเดอร์', 'st-baking'],
       done: ['เสิร์ฟแล้ว / เสร็จสิ้น', 'st-done']
     };
-    $('orders-list').innerHTML = orders.length ? orders.map(o => `
+    $('orders-list').innerHTML = orders.length ? orders.map(o => {
+      const safeDocId = escapeHtml(String(o.docId));
+      const itemTotal = (i) => (Number(i.price) || 0) * (Number(i.qty) || 0);
+      return `
       <div class="order-card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <strong style="font-size:1.08rem;">👤 ${o.customer}</strong>
-            <span style="color:var(--muted); font-size:.85rem; margin-left:8px;">#${o.id} • เวลา ${o.time} น.</span>
+            <strong style="font-size:1.08rem;">👤 ${escapeHtml(o.customer)}</strong>
+            <span style="color:var(--muted); font-size:.85rem; margin-left:8px;">#${escapeHtml(o.id)} • เวลา ${escapeHtml(o.time)} น.</span>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <span class="status-pill ${statusMap[o.status]?.[1] || 'st-pending'}">${statusMap[o.status]?.[0] || 'รอดำเนินการ'}</span>
-            <select onchange="changeOrderStatus('${o.docId}', this.value)" style="padding:5px 10px; border-radius:999px; border:1px solid var(--border); font-size:.82rem;">
+            <select onchange="changeOrderStatus('${safeDocId}', this.value)" style="padding:5px 10px; border-radius:999px; border:1px solid var(--border); font-size:.82rem;">
               <option value="pending" ${o.status==='pending'?'selected':''}>รอดำเนินการ</option>
               <option value="baking" ${o.status==='baking'?'selected':''}>กำลังเตรียม</option>
               <option value="done" ${o.status==='done'?'selected':''}>เสร็จสิ้น</option>
@@ -729,15 +792,15 @@
           </div>
         </div>
         <ul style="list-style:none; margin-bottom:10px; font-size:.92rem;">
-          ${(o.items || []).map(i => `<li>• ${i.name} ${i.sizeLabel ? `<span style="color:var(--accent-dark);">[${i.sizeLabel}]</span>` : ''} <strong>x${i.qty}</strong> (฿${i.price * i.qty})</li>`).join('')}
+          ${(o.items || []).map(i => `<li>• ${escapeHtml(i.name)} ${i.sizeLabel ? `<span style="color:var(--accent-dark);">[${escapeHtml(i.sizeLabel)}]</span>` : ''} <strong>x${Number(i.qty) || 0}</strong> (฿${formatMoney(itemTotal(i))})</li>`).join('')}
         </ul>
-        ${o.note ? `<div style="font-size:.85rem; color:var(--accent-dark); margin-bottom:8px;">📝 หมายเหตุ: ${o.note}</div>` : ''}
+        ${o.note ? `<div style="font-size:.85rem; color:var(--accent-dark); margin-bottom:8px;">📝 หมายเหตุ: ${escapeHtml(o.note)}</div>` : ''}
         <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:8px;">
-          <strong style="color:var(--accent-dark);">ยอดสุทธิ: ฿${o.total}</strong>
-          <button style="color:var(--err); font-size:.84rem;" onclick="deleteOrder('${o.docId}')">ลบรายการ</button>
+          <strong style="color:var(--accent-dark);">ยอดสุทธิ: ฿${formatMoney(o.total)}</strong>
+          <button style="color:var(--err); font-size:.84rem;" onclick="deleteOrder('${safeDocId}')">ลบรายการ</button>
         </div>
       </div>
-    `).join('') : `<div class="order-card" style="text-align:center; color:var(--muted); padding:40px;">ยังไม่มีรายการสั่งซื้อจากลูกค้า</div>`;
+    `}).join('') : `<div class="order-card" style="text-align:center; color:var(--muted); padding:40px;">ยังไม่มีรายการสั่งซื้อจากลูกค้า</div>`;
   }
 
   async function changeOrderStatus(docId, status) {
@@ -771,21 +834,23 @@
   }
 
   function renderAdminProducts() {
-    $('admin-menu-tbody').innerHTML = products.map(p => `
+    $('admin-menu-tbody').innerHTML = products.map(p => {
+      const safeId = escapeHtml(String(p.id));
+      return `
       <tr>
-        <td><img src="${p.img}" style="width:48px; height:48px; object-fit:cover; border-radius:10px;"></td>
-        <td><strong>${p.name}</strong><div style="font-size:.8rem; color:var(--muted);">${p.desc}</div></td>
+        <td><img src="${escapeHtml(p.img)}" style="width:48px; height:48px; object-fit:cover; border-radius:10px;"></td>
+        <td><strong>${escapeHtml(p.name)}</strong><div style="font-size:.8rem; color:var(--muted);">${escapeHtml(p.desc)}</div></td>
         <td>${p.cat === 'bakery' ? 'ขนม & อาหาร' : 'เครื่องดื่ม'}</td>
         <td>
-          ${p.sizes.map(s => `<div style="font-size:.85rem;">• ${s.label}: <strong>฿${s.price}</strong></div>`).join('')}
+          ${p.sizes.map(s => `<div style="font-size:.85rem;">• ${escapeHtml(s.label)}: <strong>฿${formatMoney(s.price)}</strong></div>`).join('')}
         </td>
         <td><span class="status-pill ${p.avail ? 'st-done' : 'st-pending'}">${p.avail ? 'พร้อมขาย' : 'สินค้าหมด'}</span></td>
         <td>
-          <button class="btn-outline" style="padding:5px 12px; font-size:.82rem;" onclick="openProductModal('${p.id}')">แก้ไข</button>
-          <button style="color:var(--err); margin-left:8px; font-size:.82rem;" onclick="deleteProduct('${p.id}')">ลบ</button>
+          <button class="btn-outline" style="padding:5px 12px; font-size:.82rem;" onclick="openProductModal('${safeId}')">แก้ไข</button>
+          <button style="color:var(--err); margin-left:8px; font-size:.82rem;" onclick="deleteProduct('${safeId}')">ลบ</button>
         </td>
       </tr>
-    `).join('');
+    `}).join('');
   }
 
   function addSizeRow(label = '', price = '') {
@@ -793,8 +858,8 @@
     const row = document.createElement('div');
     row.className = 'size-row';
     row.innerHTML = `
-      <input type="text" class="sz-label" placeholder="ชื่อขนาด เช่น ชิ้นเดี่ยว / กล่อง 4 ชิ้น / ไซส์ L" value="${String(label).replace(/"/g, '&quot;')}">
-      <input type="number" class="sz-price" placeholder="ราคา (บาท)" value="${price}">
+      <input type="text" class="sz-label" placeholder="ชื่อขนาด เช่น ชิ้นเดี่ยว / กล่อง 4 ชิ้น / ไซส์ L" value="${escapeHtml(label)}">
+      <input type="number" class="sz-price" placeholder="ราคา (บาท)" value="${escapeHtml(price)}">
       <button type="button" class="btn-del-row" title="ลบขนาดนี้" onclick="removeSizeRow(this)">✕</button>
     `;
     container.appendChild(row);
