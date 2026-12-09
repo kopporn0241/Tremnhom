@@ -190,6 +190,15 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
       padding: 18px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(44,30,22,.05);
     }
+    .order-status-select {
+      padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: .84rem; cursor: pointer;
+    }
+    .btn-delete-order {
+      color: var(--err); font-size: .86rem; font-weight: 600;
+      padding: 4px 10px; border-radius: 8px;
+    }
+    .btn-delete-order:hover { background: #FDECEA; }
     .status-pill { padding: 4px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
     .st-pending { background: #FFF0DB; color: var(--warn); }
     .st-baking { background: #E3F2FD; color: #1976D2; }
@@ -244,22 +253,18 @@
     </defs>
     <circle cx="150" cy="150" r="140" fill="url(#bgGlow)"/>
     <circle cx="150" cy="150" r="122" fill="#FFFDF9" stroke="#E8DFD3" stroke-width="3"/>
-    <!-- Drink Cup -->
     <path d="M168 78 L218 78 L210 185 C209 194 202 200 193 200 C184 200 177 194 176 185 Z" fill="url(#cupGrad)" stroke="#2C1E16" stroke-width="4" stroke-linejoin="round"/>
     <path d="M172 115 L214 115 L209 183 C208 190 202 195 193 195 C184 195 178 190 177 183 Z" fill="#C86D3B" opacity="0.85"/>
     <rect x="163" y="68" width="60" height="11" rx="5.5" fill="#2C1E16"/>
     <path d="M202 68 L214 38 L223 41" fill="none" stroke="#C86D3B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Artisan Cookie -->
     <circle cx="128" cy="166" r="66" fill="url(#cookieGrad)" stroke="#2C1E16" stroke-width="4.5"/>
     <circle cx="128" cy="166" r="57" fill="none" stroke="#F3B87B" stroke-width="2" stroke-dasharray="6 6"/>
-    <!-- Choc Chips -->
     <circle cx="105" cy="144" r="7.5" fill="#3B2316"/>
     <circle cx="146" cy="138" r="6.5" fill="#3B2316"/>
     <circle cx="126" cy="168" r="8.5" fill="#3B2316"/>
     <circle cx="98" cy="182" r="6.5" fill="#3B2316"/>
     <circle cx="152" cy="184" r="7.5" fill="#3B2316"/>
     <circle cx="125" cy="202" r="5.5" fill="#3B2316"/>
-    <!-- Sparkles -->
     <path d="M74 96 L78 86 L82 96 L92 100 L82 104 L78 114 L74 104 L64 100 Z" fill="#D4A359"/>
     <circle cx="234" cy="122" r="4.5" fill="#D4A359"/>
   </svg>
@@ -335,7 +340,6 @@
 
     <!-- Orders Tab -->
     <div id="admin-orders-panel">
-      <!-- Summary Cards -->
       <div class="stats-grid">
         <div class="stat-card">
           <div class="stat-label">📦 จำนวนออเดอร์ทั้งหมด</div>
@@ -409,7 +413,6 @@
       </div>
     </div>
 
-    <!-- Custom Sizes & Prices Section -->
     <div class="field">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <label style="margin:0;">ตัวเลือกขนาด &amp; ราคา (แก้ไขข้อความได้อิสระ) *</label>
@@ -567,6 +570,15 @@
     if (el) el.classList.toggle('hidden', !show);
   }
 
+  window.goShop = function () {
+    $('splash-screen')?.classList.add('hidden');
+    $('app-shell')?.classList.remove('hidden');
+    $('shop-view')?.classList.remove('hidden');
+    $('admin-view')?.classList.add('hidden');
+    renderMenu();
+    renderCart();
+  };
+
   function switchView(view) {
     $('splash-screen').classList.toggle('hidden', view !== 'splash');
     $('app-shell').classList.toggle('hidden', view === 'splash');
@@ -665,19 +677,18 @@
     }
     let total = 0;
     box.innerHTML = cart.map(c => {
-      total += c.price * c.qty;
-      const safeKey = escapeHtml(c.key);
+      total += Number(c.price) * Number(c.qty);
       return `
-        <div class="cart-item">
+        <div class="cart-item" data-cart-key="${escapeHtml(c.key)}">
           <div>
             <div style="font-weight:600; font-size:.92rem;">${escapeHtml(c.name)}</div>
             <div style="color:var(--accent-dark); font-size:.8rem; font-weight:500;">ขนาด: ${escapeHtml(c.sizeLabel)}</div>
-            <div style="color:var(--muted); font-size:.82rem;">฿${formatMoney(c.price)} x ${c.qty}</div>
+            <div style="color:var(--muted); font-size:.82rem;">฿${formatMoney(c.price)} x ${Number(c.qty)}</div>
           </div>
           <div class="qty-ctrl">
-            <button class="qty-btn" onclick="updateQty('${safeKey}', -1)">-</button>
-            <span style="font-weight:600; min-width:18px; text-align:center;">${c.qty}</span>
-            <button class="qty-btn" onclick="updateQty('${safeKey}', 1)">+</button>
+            <button type="button" class="qty-btn" data-delta="-1">-</button>
+            <span style="font-weight:600; min-width:18px; text-align:center;">${Number(c.qty)}</span>
+            <button type="button" class="qty-btn" data-delta="1">+</button>
           </div>
         </div>`;
     }).join('');
@@ -776,7 +787,7 @@
       const safeDocId = escapeHtml(String(o.docId));
       const itemTotal = (i) => (Number(i.price) || 0) * (Number(i.qty) || 0);
       return `
-      <div class="order-card">
+      <div class="order-card" data-doc-id="${safeDocId}">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
             <strong style="font-size:1.08rem;">👤 ${escapeHtml(o.customer)}</strong>
@@ -784,7 +795,7 @@
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <span class="status-pill ${statusMap[o.status]?.[1] || 'st-pending'}">${statusMap[o.status]?.[0] || 'รอดำเนินการ'}</span>
-            <select onchange="changeOrderStatus('${safeDocId}', this.value)" style="padding:5px 10px; border-radius:999px; border:1px solid var(--border); font-size:.82rem;">
+            <select class="order-status-select" aria-label="เปลี่ยนสถานะออเดอร์">
               <option value="pending" ${o.status==='pending'?'selected':''}>รอดำเนินการ</option>
               <option value="baking" ${o.status==='baking'?'selected':''}>กำลังเตรียม</option>
               <option value="done" ${o.status==='done'?'selected':''}>เสร็จสิ้น</option>
@@ -797,7 +808,7 @@
         ${o.note ? `<div style="font-size:.85rem; color:var(--accent-dark); margin-bottom:8px;">📝 หมายเหตุ: ${escapeHtml(o.note)}</div>` : ''}
         <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:8px;">
           <strong style="color:var(--accent-dark);">ยอดสุทธิ: ฿${formatMoney(o.total)}</strong>
-          <button style="color:var(--err); font-size:.84rem;" onclick="deleteOrder('${safeDocId}')">ลบรายการ</button>
+          <button type="button" class="btn-delete-order">ลบรายการ</button>
         </div>
       </div>
     `}).join('') : `<div class="order-card" style="text-align:center; color:var(--muted); padding:40px;">ยังไม่มีรายการสั่งซื้อจากลูกค้า</div>`;
@@ -814,7 +825,8 @@
       showToast('อัปเดตสถานะออเดอร์แล้ว');
     } catch (err) {
       console.error('Update status error:', err);
-      showToast('อัปเดตสถานะไม่สำเร็จ');
+      renderOrders();
+      showToast(`อัปเดตสถานะไม่สำเร็จ (${err.code || 'ลองใหม่อีกครั้ง'})`);
     }
   }
 
@@ -829,7 +841,7 @@
       showToast('ลบรายการสั่งซื้อแล้ว');
     } catch (err) {
       console.error('Delete order error:', err);
-      showToast('ลบรายการไม่สำเร็จ');
+      showToast(`ลบรายการไม่สำเร็จ (${err.code || 'ลองใหม่อีกครั้ง'})`);
     }
   }
 
@@ -941,7 +953,7 @@
       showToast('บันทึกข้อมูลเมนูเรียบร้อย');
     } catch (err) {
       console.error('Save product error:', err);
-      showToast('บันทึกเมนูไม่สำเร็จ กรุณาลองใหม่');
+      showToast(`บันทึกเมนูไม่สำเร็จ (${err.code || 'ลองใหม่อีกครั้ง'})`);
     } finally {
       btn.disabled = false;
       btn.textContent = 'บันทึกข้อมูล';
@@ -960,9 +972,46 @@
       showToast('ลบเมนูเรียบร้อยแล้ว');
     } catch (err) {
       console.error('Delete product error:', err);
-      showToast('ลบเมนูไม่สำเร็จ');
+      showToast(`ลบเมนูไม่สำเร็จ (${err.code || 'ลองใหม่อีกครั้ง'})`);
     }
   }
+
+  // Event Listeners
+  $('cart-items')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.qty-btn');
+    if (!btn) return;
+    const itemEl = btn.closest('.cart-item');
+    const key = itemEl?.dataset?.cartKey;
+    const delta = Number(btn.dataset.delta);
+    if (!key || !delta) return;
+    updateQty(key, delta);
+  });
+
+  $('orders-list')?.addEventListener('change', async (e) => {
+    const selectEl = e.target.closest('.order-status-select');
+    if (!selectEl) return;
+    const card = selectEl.closest('.order-card');
+    const docId = card?.dataset?.docId;
+    if (!docId) return;
+    await changeOrderStatus(docId, selectEl.value);
+  });
+
+  $('orders-list')?.addEventListener('click', async (e) => {
+    const delBtn = e.target.closest('.btn-delete-order');
+    if (!delBtn) return;
+    const card = delBtn.closest('.order-card');
+    const docId = card?.dataset?.docId;
+    if (!docId) return;
+    await deleteOrder(docId);
+  });
+
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest('#btn-start-shop');
+    if (target) {
+      e.preventDefault();
+      window.goShop();
+    }
+  });
 </script>
 
 <script type="module">
@@ -1056,31 +1105,6 @@
   }, (err) => {
     console.error('Orders sync error:', err);
     setCloudStatus('offline', `🔴 ${err.code || 'อ่านออเดอร์ไม่ได้'}`);
-  });
-</script>
-
-<script>
-  window.goShop = function () {
-    var splash = document.getElementById('splash-screen');
-    var shell = document.getElementById('app-shell');
-    var shop = document.getElementById('shop-view');
-    var admin = document.getElementById('admin-view');
-
-    if (splash) splash.classList.add('hidden');
-    if (shell) shell.classList.remove('hidden');
-    if (shop) shop.classList.remove('hidden');
-    if (admin) admin.classList.add('hidden');
-
-    if (typeof renderMenu === 'function') renderMenu();
-    if (typeof renderCart === 'function') renderCart();
-  };
-
-  document.addEventListener('click', function (e) {
-    var target = e.target.closest('#btn-start-shop');
-    if (target) {
-      e.preventDefault();
-      window.goShop();
-    }
   });
 </script>
 </body>
